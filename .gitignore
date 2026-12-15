@@ -1,0 +1,34 @@
+# Personal WhatsApp databases, exports, & backups (NEVER commit)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.crypt*
+*.txt
+*.zip
+*.tar
+*.tar.gz
+
+# Normalized personal chat outputs & extracted media
+chat_data.json
+*_chat.json
+mock_chat_data.json
+media/
+exports/
+backups/
+output/
+tmp/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

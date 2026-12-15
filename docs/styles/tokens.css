@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Surfaces */
+  --bg-app: #eae6df;
+  --bg-chat: #efeae2;
+  --bg-header: #008069;
+  --bg-header-text: #ffffff;
+  --bg-header-sub: rgba(255, 255, 255, 0.82);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f0f2f5;
+  --bg-hover: rgba(17, 27, 33, 0.06);
+
+  /* Bubbles */
+  --bubble-in: #ffffff;
+  --bubble-out: #d9fdd3;
+  --bubble-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --bubble-reply-bg: rgba(11, 20, 26, 0.05);
+  --bubble-reply-out-bg: rgba(0, 0, 0, 0.06);
+  --bubble-system: rgba(255, 255, 255, 0.92);
+  --date-pill-bg: #ffffff;
+  --date-pill-text: #54656f;
+
+  /* Text & Accents */
+  --text-primary: #111b21;
+  --text-secondary: #667781;
+  --text-system: #54656f;
+  --text-link: #027eb5;
+  --accent: #00a884;
+  --accent-strong: #008069;
+  --accent-soft: rgba(0, 168, 132, 0.14);
+  --danger: #d93025;
+  --tick-read: #53bdeb;
+
+  /* Sender / Reply Accents */
+  --sender-color-1: #027eb5;
+  --sender-color-2: #b84a62;
+  --sender-color-3: #6c5ce7;
+  --sender-color-4: #d97706;
+
+  /* Borders & Highlights */
+  --border-subtle: rgba(17, 27, 33, 0.1);
+  --search-mark-bg: #fff59d;
+  --search-mark-text: #111b21;
+  --flash-ring: #00a884;
+
+  /* Pattern */
+  --chat-pattern-opacity: 0.06;
+  --chat-pattern-color: %23111b21;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #091014;
+  --bg-chat: #0b141a;
+  --bg-header: #202c33;
+  --bg-header-text: #e9edef;
+  --bg-header-sub: #8696a0;
+  --bg-surface: #111b21;
+  --bg-surface-alt: #202c33;
+  --bg-hover: rgba(233, 237, 239, 0.08);
+
+  --bubble-in: #202c33;
+  --bubble-out: #005c4b;
+  --bubble-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.25);
+  --bubble-reply-bg: rgba(0, 0, 0, 0.2);
+  --bubble-reply-out-bg: rgba(0, 0, 0, 0.22);
+  --bubble-system: #182229;
+  --date-pill-bg: #182229;
+  --date-pill-text: #8696a0;
+
+  --text-primary: #e9edef;
+  --text-secondary: #8696a0;
+  --text-system: #8696a0;
+  --text-link: #53bdeb;
+  --accent: #00a884;
+  --accent-strong: #06cf9c;
+  --accent-soft: rgba(0, 168, 132, 0.2);
+  --danger: #f87171;
+  --tick-read: #53bdeb;
+
+  --sender-color-1: #53bdeb;
+  --sender-color-2: #f48fb1;
+  --sender-color-3: #a29bfe;
+  --sender-color-4: #fbbf24;
+
+  --border-subtle: rgba(233, 237, 239, 0.1);
+  --search-mark-bg: #ffd54f;
+  --search-mark-text: #111b21;
+  --flash-ring: #06cf9c;
+
+  --chat-pattern-opacity: 0.045;
+  --chat-pattern-color: %23e9edef;
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#008069">
+  <title>WhatsApp Archive Viewer</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23008069'/%3E%3Cpath d='M18 20h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H26l-10 8v-8h-2a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="chat-header">
+      <div class="header-identity">
+        <div id="chatAvatar" class="avatar-circle" aria-hidden="true">W</div>
+        <div class="header-titles">
+          <h1 id="chatTitle" class="header-title">Chat Archive</h1>
+          <p id="chatSubtitle" class="header-subtitle">Offline empty viewer shell</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="viewAsWrap" class="view-as-wrap hidden" title="Perspective flip: choose who appears on the right">
+          <span class="view-as-label">View as</span>
+          <select id="viewAsSelect" class="view-as-select" aria-label="View chat as participant"></select>
+        </div>
+
+        <button id="searchToggleBtn" class="icon-btn hidden" type="button" title="Search messages" aria-label="Search messages">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+
+        <button id="dateJumpBtn" class="icon-btn hidden" type="button" title="Jump to date" aria-label="Jump to date">
+          <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle Dark/Light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </button>
+
+        <button id="menuBtn" class="icon-btn" type="button" title="Archive options" aria-label="Archive options">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div id="searchBar" class="search-bar hidden" role="search">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search messages..." autocomplete="off">
+      <span id="searchCount" class="search-count">0 / 0</span>
+      <button id="searchPrevBtn" class="search-nav-btn" type="button" title="Previous match (older)" disabled>&uarr;</button>
+      <button id="searchNextBtn" class="search-nav-btn" type="button" title="Next match (newer)" disabled>&darr;</button>
+      <button id="searchCloseBtn" class="search-nav-btn" type="button" title="Close search">&times;</button>
+    </div>
+
+    <!-- Main Chat Stage -->
+    <main id="chatStage" class="chat-stage">
+      <!-- Empty-Shell Welcome Screen -->
+      <section id="welcomeScreen" class="welcome-screen">
+        <div class="welcome-card">
+          <span class="welcome-badge">100% Offline &bull; Stored Locally in Browser</span>
+          <h2>Import Your Chat Archive</h2>
+          <p>
+            Nothing is uploaded to any server. Load your normalized <code>chat_data.json</code>
+            or a WhatsApp <code>.txt</code> / <code>.zip</code> export to store it locally in IndexedDB.
+          </p>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop chat file or click to choose">
+            <div class="dropzone-title">Drop <code>chat_data.json</code>, <code>.txt</code>, or <code>.zip</code> here</div>
+            <div class="dropzone-sub">You can also drop media files together with the JSON, or click below</div>
+          </div>
+
+          <div class="welcome-actions">
+            <button id="pickJsonBtn" class="btn btn-primary" type="button">Choose Chat File (.json / .txt / .zip)</button>
+            <button id="pickMediaBtn" class="btn btn-secondary" type="button">Attach Media Files (Optional)</button>
+          </div>
+
+          <input id="jsonFileInput" type="file" accept=".json,.txt,.zip,application/json,text/plain,application/zip" class="hidden">
+          <input id="mediaFilesInput" type="file" multiple class="hidden">
+          <input id="mergeFileInput" type="file" accept=".txt,.zip,text/plain,application/zip" class="hidden">
+
+          <div id="importProgress" class="import-progress hidden">
+            <div id="importProgressLabel" class="progress-label">Preparing import...</div>
+            <div class="progress-bar-track">
+              <div id="importProgressFill" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sticky Floating Date Pill -->
+      <div id="stickyDateWrap" class="sticky-date-wrap hidden" aria-hidden="true">
+        <span id="stickyDatePill" class="date-pill"></span>
+      </div>
+
+      <!-- Virtualized Scroller -->
+      <div id="chatScroller" class="chat-scroller hidden" tabindex="0" aria-label="Chat messages">
+        <div id="virtualSpacer" class="virtual-spacer">
+          <div id="virtualViewport" class="virtual-viewport"></div>
+        </div>
+      </div>
+
+      <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" type="button" title="Jump to latest" aria-label="Jump to latest">
+        <svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+      </button>
+    </main>
+  </div>
+
+  <!-- Date Jump Modal -->
+  <div id="dateJumpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dateJumpTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="dateJumpTitle">Jump to Date</h3>
+        <button id="dateJumpClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="date-grid">
+        <div class="field-group">
+          <label for="jumpYear">Year</label>
+          <select id="jumpYear" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="jumpMonth">Month</label>
+          <select id="jumpMonth" class="field-select"></select>
+        </div>
+        <div class="field-group">
+          <label for="jumpDay">Day</label>
+          <select id="jumpDay" class="field-select"></select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="jumpDateNative">Or pick exact calendar date</label>
+        <input id="jumpDateNative" type="date" class="field-input">
+      </div>
+      <div class="modal-actions">
+        <button id="dateJumpCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="dateJumpGo" class="btn btn-primary" type="button">Jump</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Menu / Settings Modal -->
+  <div id="menuModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="menuTitle">Archive &amp; Storage</h3>
+        <button id="menuClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="menu-list">
+        <button id="menuMergeBtn" class="btn btn-primary hidden" type="button">Merge New Export (.txt / .zip)</button>
+        <button id="menuImportNewBtn" class="btn btn-secondary" type="button">Load New Archive (.json / .txt / .zip)</button>
+        <button id="menuAttachMediaBtn" class="btn btn-secondary" type="button">Attach Media Files to IndexedDB</button>
+        <button id="menuClearDataBtn" class="btn btn-danger" type="button">Clear Local Data (Reset IndexedDB)</button>
+      </div>
+      <p id="storageStatsText" class="progress-label" style="margin-top: 12px;"></p>
+    </div>
+  </div>
+
+  <!-- Sender Alias Mapping Modal -->
+  <div id="aliasModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aliasTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="aliasTitle">Map Sender Names</h3>
+        <button id="aliasClose" class="modal-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p id="aliasDesc" class="progress-label" style="margin: 0 0 12px;">
+        Some sender names in this export differ from your existing chat participants. Map them below so duplicate messages match accurately.
+      </p>
+      <div id="aliasRows" class="alias-list"></div>
+      <div class="modal-actions">
+        <button id="aliasCancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="aliasApplyBtn" class="btn btn-primary" type="button">Apply &amp; Merge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Media preview">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close media preview">&times;</button>
+    <div id="lightboxContent" class="lightbox-content"></div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
