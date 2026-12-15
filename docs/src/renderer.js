@@ -81,21 +81,29 @@ export function senderColorVar(sender, participants) {
   return `var(--sender-color-${slot})`;
 }
 
+const DAY_MS = 86_400_000;
+const TZ_OFFSET_MS = new Date().getTimezoneOffset() * 60_000;
+
 export function estimateMessageRowHeight(msg, prevMsg) {
   let height = 38;
-  const isNewDay = !prevMsg || getDateKey(msg.timestamp) !== getDateKey(prevMsg.timestamp);
-  if (isNewDay) height += 40;
+  const curDay = Math.floor((msg.timestamp - TZ_OFFSET_MS) / DAY_MS);
+  const prevDay = prevMsg ? Math.floor((prevMsg.timestamp - TZ_OFFSET_MS) / DAY_MS) : -1;
+  if (curDay !== prevDay) height += 40;
 
   if (msg.type === "system") {
     return height + 16;
   }
 
-  const text = msg.text || "";
+  const text = msg.text;
   if (text) {
-    const lines = text.split("\n");
     let wrappedLines = 0;
-    for (const l of lines) {
-      wrappedLines += Math.max(1, Math.ceil(l.length / 42));
+    let start = 0;
+    while (start <= text.length) {
+      const nl = text.indexOf("\n", start);
+      const lineLen = (nl === -1 ? text.length : nl) - start;
+      wrappedLines += lineLen <= 42 ? 1 : Math.ceil(lineLen / 42);
+      if (nl === -1) break;
+      start = nl + 1;
     }
     height += wrappedLines * 20;
   }

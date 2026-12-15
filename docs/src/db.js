@@ -4,7 +4,7 @@
 
 const DB_NAME = "WhatsAppArchiveDB";
 const DB_VERSION = 1;
-const CHUNK_SIZE = 2000;
+const CHUNK_SIZE = 5000;
 
 let dbPromise = null;
 
@@ -50,32 +50,24 @@ export async function saveChatArchive(archive, onProgress = null) {
   const messages = archive.messages || [];
   const totalChunks = Math.ceil(messages.length / CHUNK_SIZE);
 
-  // Clear existing chunks before writing new archive.
-  {
-    const clearTx = db.transaction(["chunks", "meta"], "readwrite");
-    clearTx.objectStore("chunks").clear();
-    clearTx.objectStore("meta").delete("chatMeta");
-    await txComplete(clearTx);
-  }
-
-  // Write chunks in batches so progress updates stay responsive on mobile.
-  const BATCH_CHUNKS = 5;
-  for (let startChunk = 0; startChunk < totalChunks; startChunk += BATCH_CHUNKS) {
-    const endChunk = Math.min(totalChunks, startChunk + BATCH_CHUNKS);
-    const tx = db.transaction(["chunks"], "readwrite");
-    const store = tx.objectStore("chunks");
-    for (let c = startChunk; c < endChunk; c++) {
-      const slice = messages.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
-      store.put({ chunkIndex: c, messages: slice });
-    }
-    await txComplete(tx);
-    if (onProgress) {
-      onProgress(Math.min(1, endChunk / Math.max(1, totalChunks)));
+  // Pre-serialize chunks off the IDB transaction so the write transaction commits in one fsync.
+  const serializedChunks = new Array(totalChunks);
+  for (let c = 0; c < totalChunks; c++) {
+    const slice = messages.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
+    serializedChunks[c] = { chunkIndex: c, payload: JSON.stringify(slice) };
+    if (onProgress && totalChunks > 0) {
+      onProgress(0.5 * ((c + 1) / totalChunks));
     }
   }
 
-  const metaTx = db.transaction(["meta"], "readwrite");
-  metaTx.objectStore("meta").put({
+  const tx = db.transaction(["chunks", "meta"], "readwrite");
+  const chunkStore = tx.objectStore("chunks");
+  const metaStore = tx.objectStore("meta");
+  chunkStore.clear();
+  for (let c = 0; c < totalChunks; c++) {
+    chunkStore.put(serializedChunks[c]);
+  }
+  metaStore.put({
     key: "chatMeta",
     chatTitle: archive.chatTitle || "Chat Archive",
     participants: archive.participants || [],
@@ -86,7 +78,8 @@ export async function saveChatArchive(archive, onProgress = null) {
     exportedAt: archive.exportedAt || null,
     updatedAt: Date.now(),
   });
-  await txComplete(metaTx);
+  await txComplete(tx);
+  if (onProgress) onProgress(1);
 }
 
 export async function loadChatArchive() {
@@ -100,13 +93,18 @@ export async function loadChatArchive() {
   const allChunks = await reqToPromise(chunkStore.getAll());
   allChunks.sort((a, b) => a.chunkIndex - b.chunkIndex);
 
-  const messages = [];
+  const messages = new Array(meta.totalCount);
+  let writeIdx = 0;
   for (const chunk of allChunks) {
-    if (Array.isArray(chunk.messages)) {
-      for (let i = 0; i < chunk.messages.length; i++) {
-        messages.push(chunk.messages[i]);
+    const arr = typeof chunk.payload === "string" ? JSON.parse(chunk.payload) : chunk.messages;
+    if (Array.isArray(arr)) {
+      for (let i = 0; i < arr.length; i++) {
+        messages[writeIdx++] = arr[i];
       }
     }
+  }
+  if (writeIdx !== messages.length) {
+    messages.length = writeIdx;
   }
   return { meta, messages };
 }

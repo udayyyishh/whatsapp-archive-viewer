@@ -2,7 +2,7 @@
  * Offline Service Worker for WhatsApp Archive PWA (strictly relative ./ paths).
  */
 
-const CACHE_NAME = "wa-archive-shell-v1";
+const CACHE_NAME = "wa-archive-shell-v2";
 
 const SHELL_ASSETS = [
   "./",

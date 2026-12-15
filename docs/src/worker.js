@@ -11,6 +11,7 @@ import {
 } from "./parser-txt.js";
 
 let searchCorpus = [];
+let cachedIdSet = new Set();
 let stagedExport = null;
 
 function pad2(n) {
@@ -25,9 +26,11 @@ function toDateKey(tsMs) {
 function buildIndices(messages) {
   const dateIndex = Object.create(null);
   const corpus = new Array(messages.length);
+  const idSet = new Set();
 
   for (let i = 0; i < messages.length; i++) {
     const msg = messages[i];
+    if (msg.id) idSet.add(msg.id);
     const dKey = toDateKey(msg.timestamp);
     if (dateIndex[dKey] === undefined) {
       dateIndex[dKey] = i;
@@ -40,6 +43,7 @@ function buildIndices(messages) {
   }
 
   searchCorpus = corpus;
+  cachedIdSet = idSet;
   return dateIndex;
 }
 
@@ -180,7 +184,10 @@ self.onmessage = async (event) => {
       const currentExport = stagedExport;
       stagedExport = null;
 
-      const existingIds = new Set(payload.existingIds || []);
+      const existingIds =
+        Array.isArray(payload.existingIds) && payload.existingIds.length > 0
+          ? new Set(payload.existingIds)
+          : new Set(cachedIdSet);
       const finalized = await finalizeTxtMessages(currentExport.rawMessages, payload.aliases || null);
 
       const newMessages = [];

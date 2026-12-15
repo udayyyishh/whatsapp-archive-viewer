@@ -48,7 +48,7 @@ export class VirtualScroller {
         if (measured <= 0) continue;
 
         const prev = this.heights[idx];
-        if (Math.abs(measured - prev) >= 1) {
+        if (Math.abs(measured - prev) >= 2) {
           const diff = measured - prev;
           this.heights[idx] = measured;
           if (idx < minDirty) minDirty = idx;
@@ -61,7 +61,11 @@ export class VirtualScroller {
       if (minDirty < this.count) {
         this._rebuildOffsets(minDirty);
         if (!this.suppressAnchor && anchorDelta !== 0) {
+          this.suppressAnchor = true;
           this.scrollerEl.scrollTop += anchorDelta / this.scale;
+          requestAnimationFrame(() => {
+            this.suppressAnchor = false;
+          });
         }
         this._scheduleRender();
       }

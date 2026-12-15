@@ -298,10 +298,9 @@ function closeAliasModal() {
 
 function startStagedMerge(aliases) {
   showToast("Deduplicating & merging...", 10000);
-  const existingIds = state.messages.map((m) => m.id);
   worker.postMessage({
     type: "EXECUTE_STAGED_MERGE",
-    payload: { existingIds, aliases },
+    payload: { aliases },
   });
 }
 
